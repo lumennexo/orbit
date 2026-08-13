@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBI</title>
+<meta name="theme-color" content="#17332C">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- iOS: pantalla completa e ícono -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ORBI">
+<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
+<link rel="icon" href="icons/favicon-32.png">
+<style>
+  :root{--ink:#17332C;--ink2:#12271f;--paper:#F3F2EA;--rose:#E88DA0;--green:#2E8C69;--soft:#9FC2B2;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;background:var(--ink2);}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:#EAF1ED;overflow:hidden;}
+  #app{position:fixed;inset:0;border:0;width:100%;height:100%;background:var(--paper);}
+  /* Pantalla de bienvenida / pegar liga */
+  .welcome{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;
+    background:radial-gradient(120% 80% at 50% 0%,#1d4438,#12271f);}
+  .logo{width:104px;height:104px;margin-bottom:22px;}
+  .welcome h1{font-size:26px;font-weight:600;letter-spacing:.02em;}
+  .welcome p{font-size:14px;color:#A7C1B6;margin-top:10px;max-width:320px;line-height:1.5;}
+  .welcome input{margin-top:22px;width:100%;max-width:340px;padding:14px;border-radius:12px;border:1.5px solid #2f5347;background:#0e1f19;color:#EAF1ED;font-size:14px;}
+  .welcome button{margin-top:12px;width:100%;max-width:340px;padding:14px;border-radius:12px;border:0;background:var(--green);color:#fff;font-size:15px;font-weight:600;}
+  .welcome .err{color:#f2a9b6;font-size:13px;margin-top:12px;min-height:16px;}
+  .spinner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--ink2);color:#A7C1B6;font-size:14px;}
+</style>
+</head>
+<body>
+<!--
+  ==========================================================================
+  ORBI · PWA (cascarón)  ·  Colegio Bertha Von Glumer «Arcoíris»
+  --------------------------------------------------------------------------
+  1) Pon aquí abajo tu URL /exec de la app de Apps Script (la de url_webapp).
+  ==========================================================================
+-->
+<script>
+  var APPS_URL = "https://script.google.com/macros/s/AKfycbyWyCI4OPv2dQeF1jFZHNfw1rwszWb8TWQnEKCm2vWNRqjPeVmwfrre6ML1McNDspNZpA/exec";
+</script>
+
+<div id="root"></div>
+
+<script>
+(function(){
+  var root = document.getElementById('root');
+  var params = new URLSearchParams(location.search);
+
+  // token: de la liga (?t=) o del que guardamos la vez pasada
+  var tk = params.get('t');
+  if (tk) { try { localStorage.setItem('orbi_token', tk); } catch(e){} }
+  if (!tk) { try { tk = localStorage.getItem('orbi_token') || ''; } catch(e){} }
+
+  function launch(token){
+    root.innerHTML = '<iframe id="app" src="'+APPS_URL+'?a=inicio&t='+encodeURIComponent(token)+'" allow="clipboard-write; fullscreen"></iframe>';
+  }
+
+  function welcome(msg){
+    root.innerHTML =
+      '<div class="welcome">'+
+      '<img class="logo" src="icons/icon-512.png" alt="ORBI">'+
+      '<h1>ORBI</h1>'+
+      '<p>Pega aquí la liga de acceso que te compartieron (empieza con https y trae tu llave).</p>'+
+      '<input id="liga" type="url" placeholder="https://…/exec?a=inicio&t=…" autocomplete="off">'+
+      '<button id="go">Entrar</button>'+
+      '<div class="err" id="err">'+(msg||'')+'</div>'+
+      '</div>';
+    document.getElementById('go').onclick = function(){
+      var v = document.getElementById('liga').value || '';
+      var m = v.match(/[?&]t=([^&\s]+)/);
+      if(!m){ document.getElementById('err').textContent = 'Esa liga no trae la llave (…&t=…). Revísala.'; return; }
+      var token = decodeURIComponent(m[1]);
+      try { localStorage.setItem('orbi_token', token); } catch(e){}
+      launch(token);
+    };
+  }
+
+  if (APPS_URL.indexOf('PON_AQUI') === 0) {
+    root.innerHTML = '<div class="spinner">Falta configurar APPS_URL en index.html</div>';
+  } else if (tk) {
+    launch(tk);
+  } else {
+    welcome('');
+  }
+
+  // Service worker (para que sea instalable y abra offline el cascarón)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
