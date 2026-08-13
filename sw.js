@@ -2,7 +2,7 @@
    No cachea la app de Apps Script (es dinámica y de otro dominio). */
 var CACHE = 'orbi-shell-v1';
 var ASSETS = ['./','index.html','manifest.webmanifest',
-  'icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','icons/apple-touch-180.png','icons/favicon-32.png'];
+  'icon-192.png','icon-512.png','maskable-512.png','apple-touch-180.png','favicon-32.png'];
 
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); }).then(function(){ return self.skipWaiting(); }));

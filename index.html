@@ -10,23 +10,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ORBI">
-<link rel="apple-touch-icon" href="icons/apple-touch-180.png">
-<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-180.png">
+<link rel="icon" href="favicon-32.png">
 <style>
   :root{--ink:#17332C;--ink2:#12271f;--paper:#F3F2EA;--rose:#E88DA0;--green:#2E8C69;--soft:#9FC2B2;}
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;background:var(--ink2);}
   body{font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;color:#EAF1ED;overflow:hidden;}
   #app{position:fixed;inset:0;border:0;width:100%;height:100%;background:var(--paper);}
-  /* Pantalla de bienvenida / pegar liga */
+  /* Pantalla de bienvenida / pegar llave */
   .welcome{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;
     background:radial-gradient(120% 80% at 50% 0%,#1d4438,#12271f);}
-  .logo{width:104px;height:104px;margin-bottom:22px;}
+  .logo{width:96px;height:96px;margin-bottom:20px;}
   .welcome h1{font-size:26px;font-weight:600;letter-spacing:.02em;}
   .welcome p{font-size:14px;color:#A7C1B6;margin-top:10px;max-width:320px;line-height:1.5;}
-  .welcome input{margin-top:22px;width:100%;max-width:340px;padding:14px;border-radius:12px;border:1.5px solid #2f5347;background:#0e1f19;color:#EAF1ED;font-size:14px;}
+  .welcome input{margin-top:22px;width:100%;max-width:340px;padding:14px;border-radius:12px;border:1.5px solid #2f5347;background:#0e1f19;color:#EAF1ED;font-size:15px;text-align:center;letter-spacing:.02em;}
   .welcome button{margin-top:12px;width:100%;max-width:340px;padding:14px;border-radius:12px;border:0;background:var(--green);color:#fff;font-size:15px;font-weight:600;}
   .welcome .err{color:#f2a9b6;font-size:13px;margin-top:12px;min-height:16px;}
+  .welcome .hint{color:#7f9a8e;font-size:12px;margin-top:14px;max-width:320px;line-height:1.5;}
   .spinner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--ink2);color:#A7C1B6;font-size:14px;}
 </style>
 </head>
@@ -49,6 +50,19 @@
   var root = document.getElementById('root');
   var params = new URLSearchParams(location.search);
 
+  // Logo ORBI dibujado en el propio HTML (nunca se rompe)
+  var LOGO =
+    '<svg class="logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="ORBI">'+
+    '<defs><radialGradient id="core" cx="50%" cy="42%" r="60%">'+
+    '<stop offset="0%" stop-color="#F6B9C6"/><stop offset="55%" stop-color="#E88DA0"/>'+
+    '<stop offset="100%" stop-color="#C25E76"/></radialGradient></defs>'+
+    '<rect x="4" y="4" width="112" height="112" rx="30" fill="#12271f"/>'+
+    '<g transform="rotate(-24 60 60)">'+
+    '<ellipse cx="60" cy="60" rx="42" ry="20" fill="none" stroke="#9FC2B2" stroke-opacity=".5" stroke-width="2.4"/>'+
+    '<circle cx="101" cy="60" r="7" fill="#2E8C69"/></g>'+
+    '<circle cx="60" cy="60" r="19" fill="url(#core)"/>'+
+    '</svg>';
+
   // token: de la liga (?t=) o del que guardamos la vez pasada
   var tk = params.get('t');
   if (tk) { try { localStorage.setItem('orbi_token', tk); } catch(e){} }
@@ -58,24 +72,36 @@
     root.innerHTML = '<iframe id="app" src="'+APPS_URL+'?a=inicio&t='+encodeURIComponent(token)+'" allow="clipboard-write; fullscreen"></iframe>';
   }
 
+  // Saca la llave de lo que sea que peguen: link completo, ?t=..., o la pura llave
+  function extraerLlave(v){
+    v = (v||'').trim();
+    if(!v) return '';
+    var m = v.match(/[?&]t=([^&\s]+)/);      // trae un link con ?t= o &t=
+    if(m) return decodeURIComponent(m[1]);
+    if(/^https?:\/\//i.test(v)) return '';   // es un link pero SIN llave
+    return decodeURIComponent(v);            // pegaron solo la llave
+  }
+
   function welcome(msg){
     root.innerHTML =
       '<div class="welcome">'+
-      '<img class="logo" src="icons/icon-512.png" alt="ORBI">'+
+      LOGO+
       '<h1>ORBI</h1>'+
-      '<p>Pega aquí la liga de acceso que te compartieron (empieza con https y trae tu llave).</p>'+
-      '<input id="liga" type="url" placeholder="https://…/exec?a=inicio&t=…" autocomplete="off">'+
+      '<p>Pega aquí tu <b>llave de acceso</b> (te la compartieron por correo o mensaje).</p>'+
+      '<input id="liga" type="text" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="tu llave…" autocomplete="off">'+
       '<button id="go">Entrar</button>'+
       '<div class="err" id="err">'+(msg||'')+'</div>'+
+      '<div class="hint">Solo la primera vez. Después ORBI recuerda tu llave y entra directo.</div>'+
       '</div>';
-    document.getElementById('go').onclick = function(){
+    function entrar(){
       var v = document.getElementById('liga').value || '';
-      var m = v.match(/[?&]t=([^&\s]+)/);
-      if(!m){ document.getElementById('err').textContent = 'Esa liga no trae la llave (…&t=…). Revísala.'; return; }
-      var token = decodeURIComponent(m[1]);
+      var token = extraerLlave(v);
+      if(!token){ document.getElementById('err').textContent = 'No reconocí la llave. Pégala de nuevo (o el link completo).'; return; }
       try { localStorage.setItem('orbi_token', token); } catch(e){}
       launch(token);
-    };
+    }
+    document.getElementById('go').onclick = entrar;
+    document.getElementById('liga').addEventListener('keydown', function(e){ if(e.key==='Enter') entrar(); });
   }
 
   if (APPS_URL.indexOf('PON_AQUI') === 0) {
