@@ -28,7 +28,14 @@
   .welcome button{margin-top:12px;width:100%;max-width:340px;padding:14px;border-radius:12px;border:0;background:var(--green);color:#fff;font-size:15px;font-weight:600;}
   .welcome .err{color:#f2a9b6;font-size:13px;margin-top:12px;min-height:16px;}
   .welcome .hint{color:#7f9a8e;font-size:12px;margin-top:14px;max-width:320px;line-height:1.5;}
+  .welcome .link{margin-top:16px;background:none;border:0;color:#8fb6a6;font-size:13px;text-decoration:underline;width:auto;padding:6px;}
   .spinner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--ink2);color:#A7C1B6;font-size:14px;}
+  /* Botón flotante "cambiar llave" sobre la app */
+  #salir{position:fixed;z-index:9;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+    background:rgba(18,39,31,.82);color:#EAF1ED;border:1px solid rgba(159,194,178,.35);
+    border-radius:22px;padding:8px 14px;font-size:12.5px;font-weight:600;
+    box-shadow:0 4px 14px rgba(0,0,0,.28);backdrop-filter:blur(6px);cursor:pointer;}
+  #salir svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px;stroke:#9FC2B2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
 </style>
 </head>
 <body>
@@ -69,7 +76,13 @@
   if (!tk) { try { tk = localStorage.getItem('orbi_token') || ''; } catch(e){} }
 
   function launch(token){
-    root.innerHTML = '<iframe id="app" src="'+APPS_URL+'?a=inicio&t='+encodeURIComponent(token)+'" allow="clipboard-write; fullscreen"></iframe>';
+    root.innerHTML =
+      '<iframe id="app" src="'+APPS_URL+'?a=inicio&t='+encodeURIComponent(token)+'" allow="clipboard-write; fullscreen"></iframe>'+
+      '<button id="salir"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l-5-5 5-5M5 12h12"/></svg>Cambiar llave</button>';
+    document.getElementById('salir').onclick = function(){
+      try { localStorage.removeItem('orbi_token'); } catch(e){}
+      welcome('Pega la nueva llave para entrar.');
+    };
   }
 
   // Saca la llave de lo que sea que peguen: link completo, ?t=..., o la pura llave
