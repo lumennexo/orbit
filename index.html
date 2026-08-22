@@ -77,7 +77,7 @@
 
   function launch(token){
     root.innerHTML =
-      '<iframe id="app" src="'+APPS_URL+'?a=inicio&t='+encodeURIComponent(token)+'" allow="clipboard-write; fullscreen"></iframe>'+
+      '<iframe id="app" src="'+APPS_URL+'?a=inicio&t='+encodeURIComponent(token)+'&_='+Date.now()+'" allow="clipboard-write; fullscreen"></iframe>'+
       '<button id="salir"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l-5-5 5-5M5 12h12"/></svg>Cambiar llave</button>';
     document.getElementById('salir').onclick = function(){
       try { localStorage.removeItem('orbi_token'); } catch(e){}

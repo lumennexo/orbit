@@ -3,7 +3,7 @@
      y usa el caché solo como respaldo sin señal. Así las actualizaciones llegan solas.
    - Los íconos van caché-primero (no cambian casi nunca).
    - La app de Apps Script (otro dominio) nunca se cachea: siempre a la red. */
-var CACHE = 'orbi-shell-v2';
+var CACHE = 'orbi-shell-v3';
 var ASSETS = ['./','index.html','manifest.webmanifest',
   'icon-192.png','icon-512.png','maskable-512.png','apple-touch-180.png','favicon-32.png'];
 
